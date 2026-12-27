@@ -65,6 +65,27 @@ fn split(text: &str) -> Option<(&str, &str)> {
 }
 
 impl Header {
+    /// Parses the YAML header from the full contents of a `SKILL.md` file, including
+    /// the opening and closing `---` lines. Pass the skill's directory name (such as
+    /// `release-notes`) as `directory`, without the parent path.
+    ///
+    /// Returns `None` if the header is missing, exceeds 16 KiB, contains invalid
+    /// metadata, or declares a name that differs from `directory`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ievolve_skills::Header;
+    ///
+    /// let text = "---
+    /// name: release-notes
+    /// description: Draft release notes.
+    /// ---
+    /// Summarize changes.";
+    ///
+    /// assert!(Header::parse("release-notes", text).is_some());
+    /// assert!(Header::parse("changelog", text).is_none());
+    /// ```
     pub fn parse(directory: &str, text: &str) -> Option<Self> {
         let (yaml, _) = split(text)?;
         if yaml.len() > 16384 {
